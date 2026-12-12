@@ -23,7 +23,7 @@ window.EXAM_CONFIG = {
 
   // ---------- الربط مع Google Sheets ----------
   // الصق هنا رابط Web App بعد نشر الملف apps-script/Code.gs (ينتهي بـ /exec)
-  sheetsEndpoint: '',
+  sheetsEndpoint: 'https://script.google.com/macros/s/AKfycbzQ11Ae0NWTHg76YVYtTYZDLVvSPrnVJw0Nrs7qtURyr0d21vWbP-bc6xun5UvChkdRHQ/exec',
   // رمز مشترك يجب أن يطابق SHARED_TOKEN داخل Code.gs (حماية بسيطة من الإرسال العشوائي)
   sheetsToken: 'ICT12-TAJHEEZ-2026',
 
