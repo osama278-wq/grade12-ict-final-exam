@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الامتحان الإلكتروني التجريبي لمادة تقنية المعلومات - الصف الثاني عشر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== شاشة الدخول الإجبارية (Login Gate) ==================== -->
+  <main id="login-screen" class="login-screen" aria-labelledby="login-title">
+    <div class="login-wrapper">
+      <div class="login-card">
+        <div class="login-card-accent" aria-hidden="true"></div>
+
+        <header class="login-header">
+          <div class="login-emblem" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="8" width="40" height="26" rx="4" stroke="currentColor" stroke-width="2.5" />
+              <path d="M16 40H32" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M24 34V40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M17 18L13 21L17 24" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M31 18L35 21L31 24" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M26 16L22 26" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <span class="badge-pill">دبلوم التعليم العام • سلطنة عُمان</span>
+          <h1 id="login-title" class="login-title">
+            الامتحان الإلكتروني التجريبي لمادة تقنية المعلومات - الصف الثاني عشر
+          </h1>
+          <p class="login-subtitle">
+            بوابة التحقق الرسمية للممتحنين — يرجى إدخال الاسم المدرج في الكشف للبدء
+          </p>
+        </header>
+
+        <section class="exam-overview-grid" aria-label="بيانات الامتحان">
+          <div class="overview-item">
+            <span class="overview-icon" aria-hidden="true">⏱️</span>
+            <div>
+              <span class="overview-label">مدة الامتحان</span>
+              <strong id="meta-duration" class="overview-value">120 دقيقة (ساعتان)</strong>
+            </div>
+          </div>
+          <div class="overview-item">
+            <span class="overview-icon" aria-hidden="true">📝</span>
+            <div>
+              <span class="overview-label">عدد الأسئلة</span>
+              <strong id="meta-questions-count" class="overview-value">-- سؤالاً</strong>
+            </div>
+          </div>
+          <div class="overview-item">
+            <span class="overview-icon" aria-hidden="true">🎯</span>
+            <div>
+              <span class="overview-label">إجمالي الدرجات</span>
+              <strong id="meta-total-marks" class="overview-value">-- درجة</strong>
+            </div>
+          </div>
+        </section>
+
+        <form id="login-form" class="login-form" novalidate>
+          <div class="form-group">
+            <label for="student-name-input" class="form-label">
+              اسم الطالب / الطالبة (وفق كشف الممتحنين)
+            </label>
+            <div class="combobox-container">
+              <input
+                type="text"
+                id="student-name-input"
+                class="form-input"
+                placeholder="اكتب اسمك الكامل هنا أو اختره من القائمة..."
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="student-dropdown-list"
+                aria-expanded="false"
+                required
+              />
+              <button
+                type="button"
+                id="toggle-dropdown-btn"
+                class="combobox-toggle"
+                aria-label="عرض قائمة أسماء الطلبة المسجلين"
+                title="عرض قائمة الأسماء المعتمدة"
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <ul
+                id="student-dropdown-list"
+                class="combobox-list hidden"
+                role="listbox"
+                aria-label="كشف أسماء الممتحنين"
+              ></ul>
+            </div>
+            <p class="form-hint">
+              يُراعى تلقائياً تجاهل المسافات الزائدة واختلاف همزات الألف (أ / إ / آ / ا) عند التحقق.
+            </p>
+          </div>
+
+          <div
+            id="login-error"
+            class="alert-box alert-error hidden"
+            role="alert"
+            aria-live="assertive"
+          >
+            <span class="alert-icon" aria-hidden="true">⚠️</span>
+            <span id="login-error-text"></span>
+          </div>
+
+          <div id="resume-notice" class="alert-box alert-info hidden" role="status">
+            <span class="alert-icon" aria-hidden="true">💾</span>
+            <span id="resume-notice-text"></span>
+          </div>
+
+          <button type="submit" id="start-exam-btn" class="btn btn-primary btn-lg btn-block">
+            <span>التحقق وبدء الامتحان</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </form>
+
+        <section class="instructions-box" aria-label="تعليمات الامتحان">
+          <h2 class="instructions-title">تعليمات هامة قبل البدء:</h2>
+          <ul class="instructions-list">
+            <li>الزمن المخصص للامتحان <strong>120 دقيقة (ساعتان)</strong> يبدأ فور الدخول.</li>
+            <li>عند انتهاء الوقت المحدد يتم <strong>تسليم إجاباتك تلقائياً</strong> واحتساب الدرجة.</li>
+            <li>يمكنك التنقل بحرية بين الأسئلة وتمييز أي سؤال للعودة إليه لاحقاً قبل التسليم.</li>
+            <li>يتم حفظ إجاباتك تلقائياً في المتصفح طوال فترة الامتحان لضمان عدم فقدانها.</li>
+          </ul>
+        </section>
+
+        <footer class="login-footer">
+          <button type="button" id="theme-toggle-login" class="btn-icon-text" aria-label="تبديل المظهر الفاتح والداكن">
+            <span class="theme-icon" aria-hidden="true">🌙</span>
+            <span class="theme-label">الوضع الداكن المريح</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== واجهة الامتحان (Exam View) ==================== -->
+  <div id="exam-screen" class="exam-screen hidden">
+    <!-- الشريط العلوي الثابت -->
+    <header class="exam-topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="topbar-brand-student">
+          <div class="student-chip" title="اسم الطالب الممتحن">
+            <span class="student-avatar" id="header-student-avatar" aria-hidden="true">ط</span>
+            <div class="student-meta">
+              <span class="student-meta-label">الممتحن</span>
+              <strong id="header-student-name" class="student-meta-name">--</strong>
+            </div>
+          </div>
+          <div class="exam-short-title" aria-hidden="true">
+            تقنية المعلومات • الصف الثاني عشر
+          </div>
+        </div>
+
+        <div class="topbar-progress" aria-label="تقدم الإجابة في الامتحان">
+          <div class="progress-text-row">
+            <span class="progress-label">التقدم:</span>
+            <strong id="progress-counter" class="progress-counter">0 من 0 سؤال</strong>
+            <span id="progress-percent" class="progress-percent">(0%)</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="timer-box" class="timer-box" aria-live="off" title="الوقت المتبقي للامتحان">
+            <span class="timer-icon" aria-hidden="true">⏳</span>
+            <div class="timer-text">
+              <span class="timer-label">الوقت المتبقي</span>
+              <strong id="timer-display" class="timer-display" dir="ltr">02:00:00</strong>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="theme-toggle-exam"
+            class="icon-btn"
+            aria-label="تبديل الوضع الليلي"
+            title="تبديل المظهر الفاتح / الداكن"
+          >
+            <span class="theme-icon" aria-hidden="true">🌙</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-map-toggle"
+            class="icon-btn mobile-only"
+            aria-label="فتح خريطة الأسئلة"
+            title="خريطة الأسئلة"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2" y="3" width="4" height="4" rx="1" fill="currentColor" />
+              <rect x="8" y="3" width="4" height="4" rx="1" fill="currentColor" />
+              <rect x="14" y="3" width="4" height="4" rx="1" fill="currentColor" />
+              <rect x="2" y="9" width="4" height="4" rx="1" fill="currentColor" />
+              <rect x="8" y="9" width="4" height="4" rx="1" fill="currentColor" />
+              <rect x="14" y="9" width="4" height="4" rx="1" fill="currentColor" />
+              <rect x="2" y="15" width="4" height="4" rx="1" fill="currentColor" />
+              <rect x="8" y="15" width="4" height="4" rx="1" fill="currentColor" />
+              <rect x="14" y="15" width="4" height="4" rx="1" fill="currentColor" />
+            </svg>
+          </button>
+
+          <button type="button" id="topbar-submit-btn" class="btn btn-success btn-sm">
+            تسليم الامتحان
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- المحتوى الرئيسي للامتحان -->
+    <div class="exam-layout">
+      <!-- بطاقة السؤال -->
+      <main class="question-main" aria-live="polite">
+        <article class="question-card" id="question-card">
+          <div id="question-section-banner" class="question-section-banner">
+            <strong id="question-section-title" class="section-banner-title">القسم الأول: الاختيار من متعدد</strong>
+            <span id="question-section-desc" class="section-banner-desc"></span>
+          </div>
+
+          <div class="question-card-header">
+            <div class="question-badges">
+              <span id="question-number-badge" class="q-badge q-badge-primary">السؤال 1 من 13</span>
+              <span id="question-unit-badge" class="q-badge q-badge-neutral">الوحدة</span>
+              <span id="question-objective-badge" class="q-badge q-badge-objective">تذكر وفهم (AO1)</span>
+              <span id="question-marks-badge" class="q-badge q-badge-soft">درجة واحدة</span>
+            </div>
+            <button type="button" id="flag-question-btn" class="btn-flag" aria-pressed="false">
+              <span class="flag-icon" aria-hidden="true">🚩</span>
+              <span id="flag-btn-text">مراجعة لاحقاً</span>
+            </button>
+          </div>
+
+          <div class="question-body">
+            <h2 id="question-text" class="question-text"></h2>
+            <div id="question-code-wrapper" class="code-wrapper hidden">
+              <div class="code-header">
+                <span id="question-code-lang" class="code-lang" dir="ltr">CODE</span>
+                <span class="code-dir-tag">نص برمجي (LTR)</span>
+              </div>
+              <pre class="code-block" dir="ltr"><code id="question-code"></code></pre>
+            </div>
+
+            <fieldset id="mcq-fieldset" class="options-fieldset">
+              <legend class="sr-only">خيارات الإجابة</legend>
+              <div id="options-container" class="options-list" role="radiogroup"></div>
+            </fieldset>
+
+            <section id="matching-container" class="matching-workspace hidden" aria-label="سؤال المزاوجة التفاعلية"></section>
+            <section id="short-answer-container" class="short-answer-workspace hidden" aria-label="سؤال الإجابة القصيرة"></section>
+            <section id="scenario-container" class="scenario-workspace hidden" aria-label="سؤال تحليل السيناريو التقني"></section>
+            <section id="long-answer-container" class="long-answer-workspace hidden" aria-label="سؤال الإجابة الطويلة والاستدلال"></section>
+          </div>
+
+          <footer class="question-card-footer">
+            <div class="nav-group">
+              <button type="button" id="prev-btn" class="btn btn-secondary">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>السؤال السابق</span>
+              </button>
+
+              <button type="button" id="clear-answer-btn" class="btn btn-ghost">
+                مسح الاختيار
+              </button>
+            </div>
+
+            <div class="nav-group">
+              <button type="button" id="next-btn" class="btn btn-primary">
+                <span>السؤال التالي</span>
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button type="button" id="finish-exam-btn" class="btn btn-success hidden">
+                إنهاء وتسليم الامتحان
+              </button>
+            </div>
+          </footer>
+        </article>
+      </main>
+
+      <!-- الشريط الجانبي: خريطة الأسئلة -->
+      <aside id="navigator-sidebar" class="navigator-sidebar" aria-label="خريطة التنقل بين الأسئلة">
+        <div class="sidebar-card">
+          <div class="sidebar-header">
+            <h3 class="sidebar-title">خريطة الأسئلة</h3>
+            <button type="button" id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="إغلاق خريطة الأسئلة">
+              ✕
+            </button>
+          </div>
+
+          <div class="sidebar-stats">
+            <div class="stat-pill stat-answered">
+              <span class="stat-dot"></span>
+              <span>مجابة: <strong id="stat-answered-count">0</strong></span>
+            </div>
+            <div class="stat-pill stat-remaining">
+              <span class="stat-dot"></span>
+              <span>متبقية: <strong id="stat-remaining-count">0</strong></span>
+            </div>
+            <div class="stat-pill stat-flagged">
+              <span class="stat-dot"></span>
+              <span>مراجعة لاحقاً: <strong id="stat-flagged-count">0</strong></span>
+            </div>
+          </div>
+
+          <div id="question-grid" class="question-sections-nav" role="navigation" aria-label="أرقام الأسئلة"></div>
+
+          <div class="sidebar-legend">
+            <span class="legend-item"><i class="swatch swatch-current"></i> الحالي</span>
+            <span class="legend-item"><i class="swatch swatch-answered"></i> مجاب</span>
+            <span class="legend-item"><i class="swatch swatch-flagged"></i> مراجعة لاحقاً</span>
+            <span class="legend-item"><i class="swatch swatch-unanswered"></i> غير مجاب</span>
+          </div>
+
+          <button type="button" id="sidebar-submit-btn" class="btn btn-success btn-block">
+            مراجعة وتسليم الامتحان
+          </button>
+        </div>
+      </aside>
+    </div>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+  </div>
+
+  <!-- ==================== شاشة النتائج والتصحيح (Results View) ==================== -->
+  <main id="results-screen" class="results-screen hidden" aria-labelledby="results-title">
+    <div class="results-container">
+      <section class="results-hero-card">
+        <div class="results-top-meta">
+          <span class="badge-pill">تقرير نتيجة الامتحان التجريبي</span>
+          <span id="submission-reason-badge" class="submission-badge">تم التسليم بنجاح</span>
+        </div>
+
+        <h1 id="results-title" class="results-title">
+          الامتحان الإلكتروني التجريبي لمادة تقنية المعلومات - الصف الثاني عشر
+        </h1>
+        <p class="results-student-line">
+          الطالب / الطالبة: <strong id="result-student-name">--</strong>
+        </p>
+
+        <div class="results-summary-grid">
+          <div class="score-ring-box">
+            <div class="score-circle" id="score-circle">
+              <div class="score-circle-inner">
+                <span id="result-percentage" class="score-percent" dir="ltr">0%</span>
+                <span id="result-grade-label" class="score-grade">--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-metrics">
+            <div class="metric-card">
+              <span class="metric-label">الدرجة المحققة</span>
+              <strong id="result-score-fraction" class="metric-value">-- / --</strong>
+            </div>
+            <div class="metric-card metric-correct">
+              <span class="metric-label">إجابات صحيحة</span>
+              <strong id="result-correct-count" class="metric-value">0</strong>
+            </div>
+            <div class="metric-card metric-wrong">
+              <span class="metric-label">إجابات خاطئة</span>
+              <strong id="result-wrong-count" class="metric-value">0</strong>
+            </div>
+            <div class="metric-card metric-unanswered">
+              <span class="metric-label">غير مجابة</span>
+              <strong id="result-unanswered-count" class="metric-value">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">الوقت المستغرق</span>
+              <strong id="result-time-spent" class="metric-value" dir="ltr">00:00:00</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">تاريخ ووقت التسليم</span>
+              <strong id="result-timestamp" class="metric-value metric-value-sm">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="webhook-status-banner" class="alert-box alert-info hidden no-print" role="status">
+          <span id="webhook-status-icon" class="alert-icon" aria-hidden="true">☁️</span>
+          <span id="webhook-status-text"></span>
+        </div>
+
+        <div class="dashboard-breakdown-section">
+          <h2 class="section-heading">تفصيل الدرجات حسب الأهداف التقويمية (وثيقة التقويم)</h2>
+          <div id="objective-breakdown-list" class="objective-breakdown-grid"></div>
+        </div>
+
+        <div class="dashboard-breakdown-section">
+          <h2 class="section-heading">تفصيل الدرجات حسب الوحدات الدراسية الرئيسية</h2>
+          <div id="main-unit-breakdown-list" class="unit-breakdown-grid"></div>
+
+          <details class="subtopics-details">
+            <summary class="subtopics-summary">عرض التفصيل الدقيق حسب المحاور والموضوعات الفرعية</summary>
+            <div id="unit-breakdown-list" class="unit-breakdown-grid subtopics-grid"></div>
+          </details>
+        </div>
+
+        <div class="record-export-panel no-print" aria-label="أدوات الرصد والتصدير">
+          <div class="record-primary-actions">
+            <button type="button" id="copy-tsv-btn" class="btn btn-success btn-lg">
+              📋 نسخ النتيجة للرصد في السجل
+            </button>
+            <button type="button" id="download-certificate-btn" class="btn btn-primary btn-lg">
+              🏅 تحميل شهادة الإنجاز (صورة PNG)
+            </button>
+            <button type="button" id="print-result-btn" class="btn btn-secondary btn-lg">
+              🖨️ تصدير النتيجة كملف PDF
+            </button>
+          </div>
+
+          <div class="tsv-preview-box" aria-label="معاينة سطر الرصد بصيغة الجدول">
+            <span class="tsv-preview-label">معاينة السطر الجاهز للصق المباشر في ورقة <code class="inline-code" dir="ltr">result</code> (بفواصل Tab):</span>
+            <div class="tsv-cells-grid">
+              <div class="tsv-cell">
+                <small>الخلية 1: اسم الطالب</small>
+                <strong id="tsv-cell-name">--</strong>
+              </div>
+              <div class="tsv-cell">
+                <small>الخلية 2: الدرجة من 40</small>
+                <strong id="tsv-cell-score" dir="ltr">--</strong>
+              </div>
+              <div class="tsv-cell">
+                <small>الخلية 3: تاريخ ووقت التسليم</small>
+                <strong id="tsv-cell-date" dir="ltr">--</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-actions no-print">
+          <button type="button" id="retake-exam-btn" class="btn btn-secondary">
+            🔄 إعادة المحاولة
+          </button>
+          <button type="button" id="logout-btn" class="btn btn-ghost">
+            ↩️ العودة لبوابة الدخول
+          </button>
+        </div>
+      </section>
+
+      <section class="review-section">
+        <div class="review-header">
+          <h2 class="section-heading">مراجعة الإجابات والتصحيح التفصيلي</h2>
+          <div class="review-filters no-print" role="tablist" aria-label="تصفية مراجعة الأسئلة">
+            <button type="button" class="filter-chip active" data-filter="all">الكل</button>
+            <button type="button" class="filter-chip" data-filter="correct">الصحيحة</button>
+            <button type="button" class="filter-chip" data-filter="wrong">الخاطئة</button>
+            <button type="button" class="filter-chip" data-filter="unanswered">غير المجابة</button>
+          </div>
+        </div>
+        <div id="review-list" class="review-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== نافذة تأكيد التسليم (Submit Modal) ==================== -->
+  <div id="submit-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title" class="modal-title">تأكيد تسليم الامتحان</h2>
+      <p id="modal-summary" class="modal-description"></p>
+      <div id="modal-warning" class="alert-box alert-warning hidden">
+        <span class="alert-icon" aria-hidden="true">⚠️</span>
+        <span id="modal-warning-text"></span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancel-submit-btn" class="btn btn-secondary">
+          العودة للمراجعة
+        </button>
+        <button type="button" id="confirm-submit-btn" class="btn btn-success">
+          تأكيد التسليم النهائي
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== إشعار منبثق (Toast) ==================== -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ربط ملف البيانات ثم ملف منطق الامتحان -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
